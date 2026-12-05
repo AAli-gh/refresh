@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from .models import Address, Coupon, CouponRedemption, Order, OrderItem
 from .services import cancel_pending_order
 
@@ -26,7 +26,43 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    actions = ["cancel_and_restore_stock"]
+    actions = [
+        "mark_paid", "mark_processing", "mark_ready_to_ship",
+        "mark_shipped", "mark_delivered", "cancel_and_restore_stock",
+    ]
+
+    def _move_status(self, request, queryset, expected, target, label):
+        changed = 0
+        for order in queryset:
+            if order.status != expected:
+                continue
+            order.status = target
+            order.save(update_fields=["status", "updated_at"])
+            changed += 1
+        if changed:
+            self.message_user(request, f"وضعیت {changed} سفارش به «{label}» تغییر کرد.")
+        else:
+            self.message_user(request, "هیچ سفارشی در وضعیت مناسب برای این عملیات انتخاب نشده بود.", level=messages.WARNING)
+
+    @admin.action(description="تأیید پرداخت (ثبت دستی پس از بررسی تراکنش)")
+    def mark_paid(self, request, queryset):
+        self._move_status(request, queryset, Order.Status.PENDING_PAYMENT, Order.Status.PAID, "پرداخت‌شده")
+
+    @admin.action(description="شروع آماده‌سازی سفارش")
+    def mark_processing(self, request, queryset):
+        self._move_status(request, queryset, Order.Status.PAID, Order.Status.PROCESSING, "در حال آماده‌سازی")
+
+    @admin.action(description="آماده ارسال")
+    def mark_ready_to_ship(self, request, queryset):
+        self._move_status(request, queryset, Order.Status.PROCESSING, Order.Status.READY_TO_SHIP, "آماده ارسال")
+
+    @admin.action(description="ثبت ارسال سفارش")
+    def mark_shipped(self, request, queryset):
+        self._move_status(request, queryset, Order.Status.READY_TO_SHIP, Order.Status.SHIPPED, "ارسال‌شده")
+
+    @admin.action(description="ثبت تحویل سفارش")
+    def mark_delivered(self, request, queryset):
+        self._move_status(request, queryset, Order.Status.SHIPPED, Order.Status.DELIVERED, "تحویل‌شده")
 
     @admin.action(description="لغو سفارش‌های در انتظار پرداخت و بازگرداندن موجودی")
     def cancel_and_restore_stock(self, request, queryset):
@@ -36,7 +72,7 @@ class OrderAdmin(admin.ModelAdmin):
                 cancel_pending_order(order.pk)
                 cancelled += 1
             except Exception:
-                self.message_user(request, f"لغو سفارش {order.number} انجام نشد؛ وضعیت آن را بررسی کنید.", level="error")
+                self.message_user(request, f"لغو سفارش {order.number} انجام نشد؛ وضعیت آن را بررسی کنید.", level=messages.ERROR)
         if cancelled:
             self.message_user(request, f"{cancelled} سفارش لغو و موجودی آن‌ها بازگردانده شد.")
 
