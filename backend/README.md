@@ -16,7 +16,7 @@
    `postgresql://refresh_user:password@localhost:5432/refresh_db`
 5. اجرا:
    ```bash
-   python manage.py makemigrations accounts catalog repairs
+   python manage.py makemigrations accounts catalog repairs wishlist cart orders
    python manage.py migrate
    python manage.py createsuperuser
    python manage.py runserver
@@ -76,3 +76,12 @@
 
 ## محدودیت‌های نسخه فعلی
 ثبت درخواست و رهگیری اولیه تعمیر فعال است؛ تأیید هزینه و تغییر وضعیت تعمیر هنوز API عمومی ندارند. برای استقرار عمومی، HTTPS، کلید محرمانه امن، تنظیم دامنه‌ها، محدودیت نرخ و کنترل دسترسی ادمین الزامی است.
+
+
+## اتصال فرانت‌اند استاتیک
+- فایل `assets/js/api.js` آدرس API را از `window.REFRESH_API_BASE` می‌خواند؛ مقدار پیش‌فرض توسعه `http://127.0.0.1:8000/api/v1` است.
+- برای استقرار، قبل از بارگذاری `api.js` مقدار `window.REFRESH_API_BASE` را به آدرس واقعی API تغییر بده؛ مثلاً `https://api.example.com/api/v1`.
+- در بک‌اند، `CORS_ALLOWED_ORIGINS` باید شامل origin دقیق سایت فرانت‌اند باشد، بدون مسیر و بدون اسلش انتهایی؛ مثال: `https://aaali-gh.github.io`.
+- JWT در مرورگر نگهداری می‌شود و درخواست‌های محافظت‌شده با Bearer token ارسال می‌شوند. برای محیط عملیاتی حتماً HTTPS فعال باشد.
+- مسیرهای فرانت‌اند: `auth.html` ورود/ثبت‌نام، `cart.html` سبد و ثبت سفارش، `account.html` پروفایل، نشانی‌ها و تاریخچه سفارش.
+- پرداخت آنلاین هنوز متصل نیست؛ checkout فقط سفارش با وضعیت «در انتظار پرداخت» می‌سازد.
