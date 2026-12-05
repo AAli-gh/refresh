@@ -66,3 +66,32 @@ class ProductEnhancementApiTests(APITestCase):
         response = self.client.get("/api/v1/banners/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["results"][0]["title"], "پیشنهاد ویژه")
+
+
+class CompareApiTests(APITestCase):
+    def setUp(self):
+        category = Category.objects.create(name="قطعات", slug="parts")
+        self.one = Product.objects.create(category=category, name="رم یک", slug="ram-one", sku="RAM-001", price=1000)
+        self.two = Product.objects.create(category=category, name="رم دو", slug="ram-two", sku="RAM-002", price=2000)
+
+    def test_compare_add_and_remove(self):
+        added = self.client.post("/api/v1/compare/", {"slug": self.one.slug}, format="json")
+        self.assertEqual(added.status_code, 200)
+        listed = self.client.get("/api/v1/compare/")
+        self.assertEqual(listed.data["count"], 1)
+        self.assertEqual(listed.data["products"][0]["slug"], self.one.slug)
+
+        removed = self.client.post("/api/v1/compare/", {"slug": self.one.slug}, format="json")
+        self.assertFalse(removed.data["added"])
+        self.assertEqual(self.client.get("/api/v1/compare/").data["count"], 0)
+
+    def test_compare_limit_is_enforced(self):
+        for index in range(4):
+            product = Product.objects.create(
+                category=self.one.category, name=f"کالای {index}", slug=f"item-{index}",
+                sku=f"ITEM-{index}", price=1000,
+            )
+            response = self.client.post("/api/v1/compare/", {"slug": product.slug}, format="json")
+            self.assertEqual(response.status_code, 200)
+        response = self.client.post("/api/v1/compare/", {"slug": self.one.slug}, format="json")
+        self.assertEqual(response.status_code, 400)
