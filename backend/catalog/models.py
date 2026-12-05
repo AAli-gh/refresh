@@ -1,11 +1,14 @@
 from django.db import models
 from django.utils.text import slugify
 
+
 class TimeStampedModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
     class Meta:
         abstract = True
+
 
 class Category(TimeStampedModel):
     name = models.CharField(max_length=120, unique=True)
@@ -22,6 +25,7 @@ class Category(TimeStampedModel):
     def __str__(self):
         return self.name
 
+
 class Brand(TimeStampedModel):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=120, unique=True, allow_unicode=True)
@@ -35,6 +39,7 @@ class Brand(TimeStampedModel):
 
     def __str__(self):
         return self.name
+
 
 class Product(TimeStampedModel):
     class Condition(models.TextChoices):
@@ -70,3 +75,51 @@ class Product(TimeStampedModel):
 
     def __str__(self):
         return self.name
+
+
+class ProductVariant(TimeStampedModel):
+    """A sellable option such as phone colour, storage capacity or laptop configuration."""
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
+    title = models.CharField(max_length=120, help_text="مثلاً مشکی / حافظه ۲۵۶ گیگابایت")
+    sku = models.CharField(max_length=64, unique=True)
+    price = models.PositiveBigIntegerField(help_text="قیمت این تنوع به ریال")
+    compare_at_price = models.PositiveBigIntegerField(null=True, blank=True, help_text="قیمت قبلی به ریال")
+    stock_quantity = models.PositiveIntegerField(default=0)
+    image_url = models.URLField(blank=True)
+    is_active = models.BooleanField(default=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "title"]
+        constraints = [
+            models.UniqueConstraint(fields=["product", "title"], name="unique_variant_title_per_product"),
+        ]
+
+    def __str__(self):
+        return f"{self.product.name} - {self.title}"
+
+
+class ProductImage(TimeStampedModel):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="gallery")
+    image_url = models.URLField()
+    alt_text = models.CharField(max_length=180, blank=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+
+
+class StoreBanner(TimeStampedModel):
+    title = models.CharField(max_length=140)
+    subtitle = models.CharField(max_length=240, blank=True)
+    image_url = models.URLField()
+    target_url = models.CharField(max_length=300, blank=True)
+    position = models.CharField(max_length=30, default="home")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["sort_order", "-created_at"]
+
+    def __str__(self):
+        return self.title
