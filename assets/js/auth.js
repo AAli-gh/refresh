@@ -1,0 +1,9 @@
+const $=s=>document.querySelector(s);
+const tabs=[...document.querySelectorAll("[data-auth-tab]")];
+function showTab(name){tabs.forEach(b=>b.classList.toggle("active",b.dataset.authTab===name));$("#login-form").hidden=name!=="login";$("#register-form").hidden=name!=="register"}
+tabs.forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.authTab)));
+function setMessage(form,text,error=false){const el=form.querySelector(".form-message");el.textContent=text;el.classList.toggle("error",error)}
+async function login(phone,password){const data=await RefreshAPI.request("/auth/token/",{method:"POST",body:{username:phone.replace(/[\s-]/g,""),password}});RefreshAPI.saveTokens(data);try{const profile=await RefreshAPI.request("/auth/me/");localStorage.setItem("refresh-profile",JSON.stringify(profile))}catch{}location.href=new URLSearchParams(location.search).get("next")||"account.html"}
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector("button");b.disabled=true;setMessage(f,"در حال ورود...");const d=Object.fromEntries(new FormData(f));try{await login(d.phone,d.password)}catch(err){setMessage(f,err.message,true)}finally{b.disabled=false}});
+$("#register-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector("button");b.disabled=true;setMessage(f,"در حال ساخت حساب...");const d=Object.fromEntries(new FormData(f));try{await RefreshAPI.request("/auth/register/",{method:"POST",body:d});await login(d.phone,d.password)}catch(err){setMessage(f,err.message,true)}finally{b.disabled=false}});
+if(RefreshAPI.isAuthenticated())location.replace("account.html");
