@@ -57,4 +57,4 @@ class WishlistApiTests(APITestCase):
     def test_wishlist_requires_authentication(self):
         self.client.force_authenticate(user=None)
         response = self.client.get("/api/v1/wishlist/")
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 403)
