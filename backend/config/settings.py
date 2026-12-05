@@ -91,4 +91,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 12,
 }
-\n# Cross-origin requests from the static storefront (comma-separated full origins).\nCORS_ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if origin.strip()]\nCORS_ALLOW_CREDENTIALS = False\n
+
+# Cross-origin requests from the static storefront (comma-separated full origins).
+CORS_ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if origin.strip()]
+CORS_ALLOW_CREDENTIALS = False
