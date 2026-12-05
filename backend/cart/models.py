@@ -20,7 +20,10 @@ class CartItem(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["cart", "product", "variant"], name="unique_cart_product_variant")]
+        constraints = [
+            models.UniqueConstraint(fields=["cart", "product"], condition=models.Q(variant__isnull=True), name="unique_cart_product_without_variant"),
+            models.UniqueConstraint(fields=["cart", "product", "variant"], condition=models.Q(variant__isnull=False), name="unique_cart_product_with_variant"),
+        ]
         ordering = ["created_at"]
 
     def __str__(self):
