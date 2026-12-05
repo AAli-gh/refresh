@@ -1,7 +1,8 @@
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
-from .models import RepairRequest
+from .models import RepairRequest, RepairStatusEvent
 from .serializers import RepairCreateSerializer, RepairTrackSerializer
 
 class RepairCreateThrottle(AnonRateThrottle):
@@ -15,18 +16,22 @@ class RepairRequestCreateView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         repair = serializer.save()
-        from .models import RepairStatusEvent
-        RepairStatusEvent.objects.create(repair=repair, to_status=repair.status, note="درخواست از وب‌سایت ثبت شد.")
+        RepairStatusEvent.objects.create(
+            repair=repair,
+            to_status=repair.status,
+            note="درخواست از وب‌سایت ثبت شد.",
+        )
 
     def create(self, request, *args, **kwargs):
-        response = super().create(request, *args, **kwargs)
-        repair = self.get_queryset().latest("created_at")
-        response.data = {
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        repair = serializer.instance
+        return Response({
             "message": "درخواست تعمیر با موفقیت ثبت شد.",
             "tracking_code": repair.tracking_code,
             "status": repair.status,
-        }
-        return response
+        }, status=status.HTTP_201_CREATED)
 
 class RepairTrackView(generics.RetrieveAPIView):
     serializer_class = RepairTrackSerializer
