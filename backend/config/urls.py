@@ -2,13 +2,12 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 from catalog.views import CategoryViewSet, BrandViewSet, ProductViewSet, StoreBannerViewSet
-from catalog.compare_views import CompareView, StoreBannerViewSet
+from catalog.compare_views import CompareView
 
 router = DefaultRouter()
 router.register("categories", CategoryViewSet, basename="category")
 router.register("brands", BrandViewSet, basename="brand")
 router.register("products", ProductViewSet, basename="product")
-router.register("banners", StoreBannerViewSet, basename="banner")
 router.register("banners", StoreBannerViewSet, basename="banner")
 
 urlpatterns = [
