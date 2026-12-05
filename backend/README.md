@@ -35,6 +35,19 @@
 - `GET /api/v1/brands/`
 - `GET /api/v1/products/`
 - `GET /api/v1/products/{slug}/`
+- `GET /api/v1/banners/` بنرهای فعال؛ فیلتر موقعیت با `?position=home`
+- `GET /api/v1/compare/` مشاهده کالاهای انتخاب‌شده برای مقایسه در نشست مرورگر
+- `POST /api/v1/compare/` با بدنه `{\"slug\": \"product-slug\"}` افزودن/حذف کالا از مقایسه (حداکثر ۴ کالا)
+- `DELETE /api/v1/compare/` پاک کردن فهرست مقایسه
+- `GET /api/v1/wishlist/` فهرست علاقه‌مندی‌های کاربر واردشده
+- `POST /api/v1/wishlist/toggle/` با بدنه `{\"slug\": \"product-slug\"}` افزودن/حذف علاقه‌مندی
+- `DELETE /api/v1/wishlist/{id}/` حذف یک مورد علاقه‌مندی
+
+### توسعه کاتالوگ
+- تنوع محصول با SKU، قیمت، قیمت قبلی، موجودی، تصویر و وضعیت فعال مستقل (مثلاً رنگ یا ظرفیت)
+- گالری تصاویر محصولات
+- بنرهای قابل مدیریت برای صفحه اصلی و جایگاه‌های دیگر
+- پنل ادمین شامل inline برای تنوع‌ها و تصاویر محصول
 - `POST /api/v1/repairs/requests/`
 - `GET /api/v1/repairs/track/{tracking_code}/`
 
