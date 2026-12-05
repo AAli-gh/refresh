@@ -16,11 +16,19 @@
    `postgresql://refresh_user:password@localhost:5432/refresh_db`
 5. اجرا:
    ```bash
-   python manage.py makemigrations catalog repairs
+   python manage.py makemigrations accounts catalog repairs
    python manage.py migrate
    python manage.py createsuperuser
    python manage.py runserver
    ```
+
+## احراز هویت و نقش‌ها
+- `POST /api/v1/auth/register/` ثبت‌نام با شماره موبایل و رمز عبور
+- `POST /api/v1/auth/token/` دریافت access و refresh token با شماره موبایل و رمز عبور
+- `POST /api/v1/auth/token/refresh/` تمدید access token
+- `GET /api/v1/auth/me/` مشاهده پروفایل کاربر واردشده (نیازمند Bearer token)
+
+نقش‌ها: مشتری، پشتیبانی، تعمیرکار، انباردار، مالی و مدیر. نقش پیش‌فرض ثبت‌نام مشتری است و تغییر نقش از پنل ادمین انجام می‌شود. ورود پیامکی/OTP هنوز به سرویس‌دهنده پیامک متصل نشده است.
 
 ## API نسخه ۱
 - `GET /api/v1/categories/`
