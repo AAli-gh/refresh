@@ -25,6 +25,10 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Create migrations
+        run: python manage.py makemigrations accounts catalog repairs
+      - name: Apply migrations
+        run: python manage.py migrate --noinput
       - name: Django system check
         run: python manage.py check
       - name: Run API tests
