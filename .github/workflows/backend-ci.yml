@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "backend/**"
+      - "assets/js/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "assets/js/**"
       - ".github/workflows/backend-ci.yml"
 
 jobs:
@@ -25,6 +27,8 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Check frontend JavaScript syntax
+        run: for file in ../assets/js/*.js; do node --check "$file"; done
       - name: Create migrations
         run: python manage.py makemigrations accounts catalog repairs wishlist cart orders
       - name: Apply migrations
