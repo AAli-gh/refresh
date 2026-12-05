@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],fmt=n=>new Intl.NumberFormat("fa-IR").format(Math.round(Number(n)||0));
+const $=(s,r=document)=>r.querySelector(s),$=(s,r=document)=>[...r.querySelectorAll(s)],fmt=n=>new Intl.NumberFormat("fa-IR").format(Math.round(Number(n)||0));
 let products=[...(window.REFRESH_PRODUCTS||[])],toastTimer,cartData=null;
 function toast(t){const e=$(".toast");if(!e)return;e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2400)}
 function mapProduct(p){const price=Number(p.price_toman??(Number(p.price||0)/10));return{id:p.id,slug:p.slug,name:p.name,category:p.category?.name||p.category||"محصول",brand:p.brand?.name||"",price,priceLabel:fmt(price),badge:p.is_featured?"منتخب رفرش":"",image:p.image_url||p.gallery?.[0]?.image_url||"",gallery:(p.gallery||[]).map(x=>x.image_url),description:p.short_description||p.description||"",specs:Object.entries(p.specifications||{})}}
