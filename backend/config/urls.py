@@ -17,4 +17,6 @@ urlpatterns = [
     path("api/v1/repairs/", include("repairs.urls")),
     path("api/v1/compare/", CompareView.as_view(), name="product-compare"),
     path("api/v1/wishlist/", include("wishlist.urls")),
+    path("api/v1/cart/", include("cart.urls")),
+    path("api/v1/orders/", include("orders.urls")),
 ]
