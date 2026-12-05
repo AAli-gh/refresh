@@ -38,3 +38,31 @@ class RepairApiTests(APITestCase):
         tracked = self.client.get(f"/api/v1/repairs/track/{code}/")
         self.assertEqual(tracked.status_code, 200)
         self.assertEqual(tracked.data["status"], "requested")
+
+
+class ProductEnhancementApiTests(APITestCase):
+    def setUp(self):
+        from catalog.models import ProductImage, ProductVariant, StoreBanner
+        category = Category.objects.create(name="لپ‌تاپ", slug="laptop")
+        self.product = Product.objects.create(
+            category=category, name="لپ‌تاپ تست", slug="test-laptop",
+            sku="LAP-TEST-1", price=500000000, stock_quantity=4,
+            specifications={"ram": "16GB", "storage": "512GB"},
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product, title="رم ۳۲ گیگ", sku="LAP-TEST-32",
+            price=550000000, stock_quantity=2,
+        )
+        ProductImage.objects.create(product=self.product, image_url="https://example.com/laptop.jpg")
+        StoreBanner.objects.create(title="پیشنهاد ویژه", image_url="https://example.com/banner.jpg")
+
+    def test_product_detail_includes_variants_and_gallery(self):
+        response = self.client.get(f"/api/v1/products/{self.product.slug}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["variants"][0]["sku"], self.variant.sku)
+        self.assertEqual(response.data["gallery"][0]["image_url"], "https://example.com/laptop.jpg")
+
+    def test_only_active_banners_are_public(self):
+        response = self.client.get("/api/v1/banners/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["results"][0]["title"], "پیشنهاد ویژه")
