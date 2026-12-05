@@ -9,6 +9,7 @@ router.register("brands", BrandViewSet, basename="brand")
 router.register("products", ProductViewSet, basename="product")
 
 urlpatterns = [
+    path("api/v1/auth/", include("accounts.urls")),
     path("admin/", admin.site.urls),
     path("api/v1/", include(router.urls)),
     path("api/v1/repairs/", include("repairs.urls")),
