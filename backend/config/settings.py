@@ -13,7 +13,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "rest_framework", "django_filters", "rest_framework_simplejwt",
-    "accounts", "catalog", "repairs", "wishlist",
+    "accounts", "catalog", "repairs", "wishlist", "cart", "orders",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
