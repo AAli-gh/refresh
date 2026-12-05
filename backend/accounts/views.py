@@ -4,7 +4,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import RegisterSerializer, PhoneTokenObtainPairSerializer, ProfileSerializer
 
 class AuthThrottle(AnonRateThrottle):
-    rate = "10/hour"
+    scope = "auth"
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
