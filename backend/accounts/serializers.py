@@ -34,10 +34,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return User.objects.create_user(username=phone, **validated_data)
 
 class PhoneTokenObtainPairSerializer(TokenObtainPairSerializer):
-    username_field = "phone"
-
     def validate(self, attrs):
-        attrs["username"] = attrs.pop("phone")
         return super().validate(attrs)
 
 class ProfileSerializer(serializers.ModelSerializer):
