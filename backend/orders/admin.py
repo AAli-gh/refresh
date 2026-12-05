@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Address, Coupon, CouponRedemption, Order, OrderItem
+from .models import Address, Coupon, CouponRedemption, Order, OrderItem\nfrom .services import cancel_pending_order
 
 
 @admin.register(Address)
@@ -24,11 +24,11 @@ class OrderItemInline(admin.TabularInline):
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(admin.ModelAdmin):\n    actions = ["cancel_and_restore_stock"]\n\n    @admin.action(description="لغو سفارش‌های در انتظار پرداخت و بازگرداندن موجودی")\n    def cancel_and_restore_stock(self, request, queryset):\n        cancelled = 0\n        for order in queryset:\n            try:\n                cancel_pending_order(order.pk)\n                cancelled += 1\n            except Exception:\n                self.message_user(request, f"لغو سفارش {order.number} انجام نشد؛ وضعیت آن را بررسی کنید.", level="error")\n        if cancelled:\n            self.message_user(request, f"{cancelled} سفارش لغو و موجودی آن‌ها بازگردانده شد.")
     list_display = ("number", "user", "status", "total", "created_at")
     list_filter = ("status", "created_at")
     search_fields = ("number", "user__phone", "recipient_name", "phone")
-    readonly_fields = ("number", "user", "subtotal", "discount_amount", "shipping_amount", "total", "coupon", "idempotency_key", "recipient_name", "phone", "province", "city", "address", "postal_code", "customer_note", "created_at", "updated_at")
+    readonly_fields = ("number", "user", "status", "subtotal", "discount_amount", "shipping_amount", "total", "coupon", "idempotency_key", "recipient_name", "phone", "province", "city", "address", "postal_code", "customer_note", "created_at", "updated_at")
     inlines = [OrderItemInline]
 
 
