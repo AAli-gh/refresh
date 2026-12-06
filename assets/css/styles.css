@@ -6,7 +6,7 @@
 .sample-photo{background-image:url("../images/refresh-tech-sprite.webp");background-size:300% 300%;background-repeat:no-repeat;background-color:#edf1f4;}
 .product-image .sample-photo{width:100%;height:100%;}
 .hero-phone.sample-photo{background-position:0% 0%;}
-.category-photo{position:absolute;inset:0 0 0 auto;width:62%;height:100%;z-index:-2;border-radius:inherit;}
+.category-card>.category-photo{max-width:none;}.category-photo{position:absolute;inset:0 0 0 auto;width:62%;height:100%;z-index:-2;border-radius:inherit;}
 .category-large .category-photo{width:74%;}
 .store-intro-photo .sample-photo{width:100%;height:100%;}
 .repair-hero-image .sample-photo{width:100%;height:100%;border-radius:22px;}
