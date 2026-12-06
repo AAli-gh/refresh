@@ -31,6 +31,12 @@ jobs:
         run: for file in ../assets/js/*.js; do node --check "$file"; done
       - name: Create migrations
         run: python manage.py makemigrations accounts catalog repairs wishlist cart orders
+      - name: Export generated migration files for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-django-migrations
+          path: backend/*/migrations/*.py
+          if-no-files-found: error
       - name: Apply migrations
         run: python manage.py migrate --noinput
       - name: Django system check
